@@ -16,6 +16,8 @@ This file defines how the **AI Agent** should construct the Daily Morning Briefi
     *   `HF Papers`
     *   `HF Models`
     *   `HF Spaces`
+    *   `HF Models Recent 7d`
+    *   `HF Spaces Recent 7d`
     Any other source must be ignored.
 2.  **Volume Target (REAL ITEMS ONLY)**: Use only real items from the input JSON.
     *   **Target**: Aim for **15-25 distinct items**, but **NEVER invent items to meet this number**.

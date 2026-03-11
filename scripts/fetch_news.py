@@ -505,11 +505,36 @@ def fetch_huggingface_trending(repo_type="model", limit=10, keyword=None):
     return filter_items(items[: min(limit, 10)], keyword)
 
 
+def fetch_huggingface_recent(repo_type="model", limit=10, keyword=None, days=7):
+    source_name = "HF Models Recent 7d" if repo_type == "model" else "HF Spaces Recent 7d"
+    base_items = fetch_huggingface_trending(repo_type, limit=50, keyword=None)
+    cutoff = datetime.now(timezone.utc) - timedelta(days=days)
+    items = []
+    for item in base_items:
+        t = item.get("time", "")
+        try:
+            dt = datetime.fromisoformat(t) if 'T' in t else datetime.fromisoformat(t + "T00:00:00+00:00")
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=timezone.utc)
+            if dt.astimezone(timezone.utc) < cutoff:
+                continue
+        except Exception:
+            continue
+        new_item = dict(item)
+        new_item["source"] = source_name
+        items.append(new_item)
+        if len(items) >= limit:
+            break
+    return filter_items(items, keyword)[:limit]
+
+
 def fetch_huggingface(limit=10, keyword=None):
     items = []
     items.extend(fetch_huggingface_papers(limit=limit, keyword=keyword))
     items.extend(fetch_huggingface_trending("model", limit=10, keyword=keyword))
     items.extend(fetch_huggingface_trending("space", limit=10, keyword=keyword))
+    items.extend(fetch_huggingface_recent("model", limit=10, keyword=keyword, days=7))
+    items.extend(fetch_huggingface_recent("space", limit=10, keyword=keyword, days=7))
     return items
 
 
