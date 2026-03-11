@@ -5,7 +5,7 @@ import os
 from fetch_news import (
     fetch_hackernews, fetch_github, fetch_producthunt, 
     fetch_weibo, fetch_36kr, fetch_tencent, fetch_v2ex, fetch_wallstreetcn,
-    fetch_huggingface_papers, fetch_ai_newsletters, fetch_podcasts, fetch_essays,
+    fetch_huggingface, fetch_huggingface_papers, fetch_ai_newsletters, fetch_podcasts, fetch_essays,
     enrich_items_with_content
 )
 
@@ -21,7 +21,7 @@ PROFILES = {
                 (fetch_hackernews, 15, None),
                 (fetch_producthunt, 15, None),
                 (fetch_github, 15, None),
-                (fetch_huggingface_papers, 15, None)
+                (fetch_huggingface, 15, None)
             ],
             "enrich": True
         },

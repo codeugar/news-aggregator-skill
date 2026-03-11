@@ -7,7 +7,7 @@ import time
 import re
 import concurrent.futures
 import os
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 import subprocess
 
 # Headers for scraping to avoid basic bot detection
@@ -357,6 +357,7 @@ def fetch_producthunt(limit=5, keyword=None):
         soup = BeautifulSoup(response.text, 'html.parser')
         
         items = []
+        cutoff = datetime.now(timezone.utc) - timedelta(days=3)
         for entry in soup.find_all(['item', 'entry']):
             title = entry.find('title').get_text(strip=True)
             link_tag = entry.find('link')
@@ -365,11 +366,25 @@ def fetch_producthunt(limit=5, keyword=None):
             pubBox = entry.find('pubDate') or entry.find('published')
             pub = pubBox.get_text(strip=True) if pubBox else ""
             
+            try:
+                from email.utils import parsedate_to_datetime
+                if 'T' in pub:
+                    pub_dt = datetime.fromisoformat(pub)
+                else:
+                    pub_dt = parsedate_to_datetime(pub)
+                if pub_dt.tzinfo is None:
+                    pub_dt = pub_dt.replace(tzinfo=timezone.utc)
+                if pub_dt.astimezone(timezone.utc) < cutoff:
+                    continue
+                pub_out = pub_dt.isoformat()
+            except Exception:
+                pub_out = pub
+            
             items.append({
                 "source": "Product Hunt", 
                 "title": title, 
                 "url": url,
-                "time": pub,
+                "time": pub_out,
                 "heat": "Top Product" # RSS implies top rank
             })
         return filter_items(items, keyword)[:limit]
@@ -402,6 +417,7 @@ def fetch_huggingface_papers(limit=5, keyword=None):
         
         if result.returncode == 0 and result.stdout.strip():
             data = json.loads(result.stdout)
+            today = datetime.now().strftime("%Y-%m-%d")
             for paper in data:
                 items.append({
                     "source": "HF Papers",
@@ -409,7 +425,7 @@ def fetch_huggingface_papers(limit=5, keyword=None):
                     "url": paper['url'],
                     "github": paper.get('github', ''),
                     "heat": paper.get('heat', ''),
-                    "time": datetime.now().strftime("%Y-%m-%d"), # Daily Papers are today's papers
+                    "time": today,
                     "summary": paper.get('summary', '')
                 })
         else:
@@ -419,6 +435,82 @@ def fetch_huggingface_papers(limit=5, keyword=None):
         print(f"HF Playwright Exception: {e}", file=sys.stderr)
             
     return filter_items(items[:limit], keyword)
+
+
+def fetch_huggingface_trending(repo_type="model", limit=10, keyword=None):
+    """Fetch Hugging Face trending models/spaces from embedded page data."""
+    if repo_type not in ("model", "space"):
+        return []
+
+    page = "models" if repo_type == "model" else "spaces"
+    source_name = "HF Models" if repo_type == "model" else "HF Spaces"
+    url = f"https://huggingface.co/{page}?sort=trending"
+    items = []
+
+    try:
+        response = requests.get(url, headers=HEADERS, timeout=20)
+        response.raise_for_status()
+        html = response.text
+
+        if repo_type == "model":
+            pattern = re.compile(
+                r'&quot;id&quot;:&quot;([^&]+)&quot;.*?'
+                r'&quot;downloads&quot;:([0-9]+).*?'
+                r'&quot;lastModified&quot;:&quot;([^&]+)&quot;.*?'
+                r'&quot;likes&quot;:([0-9]+).*?'
+                r'&quot;repoType&quot;:&quot;model&quot;',
+                re.S,
+            )
+            matches = pattern.findall(html)
+            seen = set()
+            for repo_id, downloads, last_modified, likes in matches:
+                if repo_id in seen:
+                    continue
+                seen.add(repo_id)
+                items.append({
+                    "source": source_name,
+                    "title": repo_id,
+                    "url": f"https://huggingface.co/{repo_id}",
+                    "time": last_modified.split('T')[0] if 'T' in last_modified else last_modified,
+                    "heat": f"❤️ {likes} | ⬇️ {downloads}"
+                })
+                if len(items) >= min(limit, 10):
+                    break
+        else:
+            pattern = re.compile(
+                r'&quot;id&quot;:&quot;([^&]+)&quot;.*?'
+                r'&quot;likes&quot;:([0-9]+).*?'
+                r'&quot;lastModified&quot;:&quot;([^&]+)&quot;.*?'
+                r'&quot;repoType&quot;:&quot;space&quot;',
+                re.S,
+            )
+            matches = pattern.findall(html)
+            seen = set()
+            for repo_id, likes, last_modified in matches:
+                if repo_id in seen:
+                    continue
+                seen.add(repo_id)
+                items.append({
+                    "source": source_name,
+                    "title": repo_id,
+                    "url": f"https://huggingface.co/spaces/{repo_id}",
+                    "time": last_modified.split('T')[0] if 'T' in last_modified else last_modified,
+                    "heat": f"❤️ {likes}"
+                })
+                if len(items) >= min(limit, 10):
+                    break
+    except Exception as e:
+        print(f"HF trending fetch error ({repo_type}): {e}", file=sys.stderr)
+
+    return filter_items(items[: min(limit, 10)], keyword)
+
+
+def fetch_huggingface(limit=10, keyword=None):
+    items = []
+    items.extend(fetch_huggingface_papers(limit=limit, keyword=keyword))
+    items.extend(fetch_huggingface_trending("model", limit=10, keyword=keyword))
+    items.extend(fetch_huggingface_trending("space", limit=10, keyword=keyword))
+    return items
 
 
 def fetch_latentspace_ainews(limit=5, keyword=None):
@@ -616,11 +708,14 @@ def save_report(data, source_name, out_dir):
 def main():
     parser = argparse.ArgumentParser()
     sources_map = {
-        'hackernews': fetch_hackernews, 'weibo': fetch_weibo, 'github': fetch_github,
-        '36kr': fetch_36kr, 'v2ex': fetch_v2ex, 'tencent': fetch_tencent,
+        'hackernews': fetch_hackernews, 'github': fetch_github,
+        '36kr': fetch_36kr, 'v2ex': fetch_v2ex,
         'wallstreetcn': fetch_wallstreetcn, 'producthunt': fetch_producthunt,
         # Aggregates
-        'huggingface': fetch_huggingface_papers,
+        'huggingface': fetch_huggingface,
+        'huggingface_papers': fetch_huggingface_papers,
+        'huggingface_models': lambda limit=10, keyword=None: fetch_huggingface_trending("model", limit, keyword),
+        'huggingface_spaces': lambda limit=10, keyword=None: fetch_huggingface_trending("space", limit, keyword),
         'ai_newsletters': fetch_ai_newsletters, 'podcasts': fetch_podcasts,
         'essays': fetch_essays,
         # Standalone AI Sources
