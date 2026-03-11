@@ -9,25 +9,35 @@ This file defines how the **AI Agent** should construct the Daily Morning Briefi
 
 ## ⚠️ Anti-Laziness Protocol (STRICT)
 
-1.  **Volume Target (REAL ITEMS ONLY)**: The input JSON usually contains ~60+ items.
-    *   **Target**: Aim for **20-25 distinct items**, but **NEVER invent items to meet this number**.
-    *   **Global Scan**: Pick top 10-15 real items.
-    *   **HN AI**: Pick top 5-8 real items.
-    *   **GitHub**: Pick top 8-10 real items.
-2.  **No Aggregation**: Do NOT summarize multiple distinct news items into one bullet point. One Item = One Section.
-3.  **Deep Dive & Linking**:
-    *   **Hacker News**: You **MUST** include `[Discussion](hn_url)` next to the Source.
+1.  **Allowed Sources Only**: This report may only use items whose `source` is one of:
+    *   `Hacker News`
+    *   `GitHub Trending`
+    *   `Product Hunt`
+    *   `HF Papers`
+    Any other source must be ignored.
+2.  **Volume Target (REAL ITEMS ONLY)**: Use only real items from the input JSON.
+    *   **Target**: Aim for **15-25 distinct items**, but **NEVER invent items to meet this number**.
+    *   If a source has fewer items, show fewer items.
+3.  **No Aggregation**: Do NOT summarize multiple distinct news items into one bullet point. One Item = One Section.
+4.  **No Hallucination (HARD RULE)**:
+    *   Do **NOT** rewrite a title into another article.
+    *   Do **NOT** invent or repair URLs.
+    *   Do **NOT** invent time, heat, repo language, or tags if not present in JSON.
+    *   Every entry must preserve the original `title`, `url`, `time`, and `source` from input JSON.
+5.  **Deep Dive & Linking**:
+    *   **Hacker News**: You **MUST** include `[Discussion](hn_url)` next to the Source when `hn_url` exists.
     *   **Context**: Use the `content` field for deep analysis.
+    *   If context is missing, keep the analysis brief instead of guessing.
 
 ---
 
 ## 📝 Report Structure
 
 ### Part 1: 🌍 Global Scan (全网速览)
-*   **Goal**: Broad coverage of the most important news across all sources.
+*   **Goal**: Cover only the most important items from Hacker News, GitHub Trending, Product Hunt, and HF Papers.
 *   **Selection Logic**:
-    *   Prioritize "Breaking News" and "High Heat" items.
-    *   Ensure diversity: Include at least 1 item from Finance, 1 from China Tech, 1 from Silicon Valley.
+    *   Prioritize high-heat, clearly recent, and technically meaningful items.
+    *   Ensure diversity across the 4 allowed sources when possible.
 *   **Format**:
     *   **Format (Strict 4-Line List)**:
     ```markdown
@@ -38,11 +48,11 @@ This file defines how the **AI Agent** should construct the Daily Morning Briefi
     - **Deep Dive**: 💡 **Insight**: Context, impact, or why this matters.
     ```
 
-### Part 2: 🦄 Hacker News AI Deep Dive (AI 深度读)
-*   **Goal**: Specific focus on AI/LLM technical discussions.
+### Part 2: 🦄 Hacker News Deep Dive (HN 深度读)
+*   **Goal**: Specific focus on the most valuable Hacker News technical discussions.
 *   **Selection Logic**:
-    *   Focus on heavy technical discussions (HN comments link is mandatory).
-    *   Look for "Show HN", "Launch", or controversial AI policy/ethics discussions.
+    *   Focus on technically substantive HN discussions.
+    *   Prefer items with clear primary links and available `hn_url`.
 *   **Format**:
     *   **Format (Strict 4-Line List)**:
     ```markdown

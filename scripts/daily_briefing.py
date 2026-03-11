@@ -18,19 +18,15 @@ PROFILES = {
     "general": {
         "global_scan": {
             "sources": [
-                (fetch_hackernews, 5, None),
-                (fetch_producthunt, 5, None),
-                (fetch_github, 5, None),
-                (fetch_weibo, 5, None),
-                (fetch_36kr, 5, None),
-                (fetch_tencent, 5, None),
-                (fetch_wallstreetcn, 5, None),
-                (fetch_v2ex, 5, None)
+                (fetch_hackernews, 15, None),
+                (fetch_producthunt, 15, None),
+                (fetch_github, 15, None),
+                (fetch_huggingface_papers, 15, None)
             ],
             "enrich": True
         },
         "hn_ai": {
-            "sources": [(fetch_hackernews, 20, "AI,LLM,GPT,DeepSeek,Github Copilot,Claude,OpenAI")],
+            "sources": [(fetch_hackernews, 15, None)],
             "enrich": True
         },
         "github_trending": {
