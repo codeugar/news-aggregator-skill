@@ -10,10 +10,10 @@ description: Generate comprehensive daily briefing reports
 
 3. Read the relevant instruction file in `instructions/` (e.g., `briefing_general.md`).
 
-4. Generate the final Markdown report as per SKILL.md:
-   - Translate content to Simplified Chinese.
-   - Provide Deep Dive insights.
-   - Format using the strict template.
+4. Generate the final Markdown report using the caller's prompt plus the structural/data constraints from SKILL.md and the selected instruction file:
+   - Preserve source data faithfully.
+   - Follow the caller's requested language, labels, tone, and writing style.
+   - Format using the agreed template.
    - Save to `reports/YYYY-MM-DD/{{profile}}_briefing_report.md`.
 
 5. Notify the user of completion.

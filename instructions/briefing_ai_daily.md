@@ -1,7 +1,9 @@
 # 🧠 AI Deep Dive Instructions (AI 深度日报)
 
 > **INPUT**: JSON object with `newsletter_picks`, `huggingface_papers` sections.
-> **OUTPUT**: A deep-dive AI report focusing on research, industry analysis, and key tech updates.
+> **OUTPUT**: A structured report built from the provided JSON.
+>
+> **NOTE**: Final language, labels, and writing style come from the caller's prompt, not from this file.
 
 ---
 
@@ -18,24 +20,15 @@
 ### Part 1: 🔬 SOTA Research (Hugging Face Papers)
 *   **Data Source**: Hugging Face Daily Papers
 *   **Format**:
-    ```markdown
-    #### 1. [Title (Translated)](url)
-    - **Source**: Hugging Face Papers | **Time**: Today
-    - **Summary**: One sentence summary of the paper's contribution.
-    - **Deep Dive**:
-        *   **Innovation**: Key technical novelty (e.g., "New attention mechanism").
-        *   **Impact**: Potential applications or performance gains.
-    ```
+    *   Follow the caller's requested labels and language.
+    *   Preserve source title, link, time, and heat values exactly.
+    *   Use paper content for explanation only when available; otherwise keep the write-up brief.
 
 ### Part 2: 📧 Industry Insights (Newsletters)
 *   **Data Source**: AI Newsletters (ChinAI, Memia, etc.)
 *   **Focus**: Strategic shifts, policy changes, major product launches.
 *   **Format**:
-    ```markdown
-    #### 1. [Title (Translated)](url)
-    - **Source**: Newsletter Name | **Time**: X hours ago
-    - **Summary**: Concise overview of the newsletter topic.
-    - **Insight**: 💡 Strategic implication or key takeaway.
-    ```
+    *   Follow the caller's requested labels and language.
+    *   Preserve original source metadata and avoid inventing unsupported conclusions.
 
 

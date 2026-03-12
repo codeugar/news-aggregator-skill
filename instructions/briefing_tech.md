@@ -1,7 +1,9 @@
 # 🤖 Daily Tech Briefing Instructions (今日科技早报)
 
 > **INPUT**: JSON object with `ai_frontier`, `hard_tech`, `dev_tools`, `startups` sections.
-> **OUTPUT**: A deep-tech newsletter for engineers and founders.
+> **OUTPUT**: A structured report built from the provided JSON.
+>
+> **NOTE**: Final language, labels, and writing style come from the caller's prompt, not from this file.
 
 ---
 
@@ -22,13 +24,9 @@
 
 ### Part 2: 🛠️ Developer Tooling (开发者工具)
 *   **Data Source**: GitHub Trending, Product Hunt (DevTools)
-*   **Format (Strict 4-Line List)**:
-    ```markdown
-    #### 1. [Title](url)
-    - **Source**: SourceName | **Time**: 1h ago
-    - **Summary**: Concise description of the tool/update.
-    - **Deep Dive**: 💡 **Insight**: Innovation point or developer impact.
-    ```
+*   **Format**:
+    *   Follow the caller's requested labels and language.
+    *   Preserve original source fields and do not invent missing metadata.
 
 ### Part 3: 🦄 Startup Radar (硅谷与国内创投)
 *   **Data Source**: Product Hunt, 36Kr, Hacker News (Launch)

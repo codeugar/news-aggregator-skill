@@ -38,19 +38,14 @@ This file defines how the **AI Agent** should construct the Daily Morning Briefi
 ## 📝 Report Structure
 
 ### Part 1: 🌍 Global Scan (全网速览)
-*   **Goal**: Cover only the most important items from Hacker News, GitHub Trending, Product Hunt, and HF Papers.
+*   **Goal**: Cover only the most important items from Hacker News, GitHub Trending, Product Hunt, and Hugging Face sources allowed by the caller.
 *   **Selection Logic**:
     *   Prioritize high-heat, clearly recent, and technically meaningful items.
-    *   Ensure diversity across the 4 allowed sources when possible.
+    *   Ensure diversity across allowed sources when possible.
 *   **Format**:
-    *   **Format (Strict 4-Line List)**:
-    ```markdown
-    #### 1. [Title (Translated)](original_url)
-    - **Source**: XYZ | **Time**: 2h ago | **Heat**: 🔥 High
-    - **Hacker News**: [Discussion](hn_url) (REQUIRED if Source is HN)
-    - **Summary**: Concise summary in Chinese.
-    - **Deep Dive**: 💡 **Insight**: Context, impact, or why this matters.
-    ```
+    *   Follow the caller's requested labels and language.
+    *   Preserve the original `title`, `url`, `time`, and `heat` values from input JSON.
+    *   Include a Hacker News discussion link when `hn_url` exists.
 
 ### Part 2: 🦄 Hacker News Deep Dive (HN 深度读)
 *   **Goal**: Specific focus on the most valuable Hacker News technical discussions.
@@ -58,30 +53,21 @@ This file defines how the **AI Agent** should construct the Daily Morning Briefi
     *   Focus on technically substantive HN discussions.
     *   Prefer items with clear primary links and available `hn_url`.
 *   **Format**:
-    *   **Format (Strict 4-Line List)**:
-    ```markdown
-    #### 1. [Title](url)
-    - **Hacker News**: [Discussion](hn_url) | **Time**: 4h ago
-    - **Summary**: One sentence technical summary.
-    - **Deep Dive**: 💡 **Insight**: Technical breakdown or impact analysis.
-    ```
+    *   Follow the caller's requested labels and language.
+    *   Keep the discussion link and source metadata explicit.
+    *   Use available `content` for any deeper explanation; if context is thin, keep this section brief.
 
 ### Part 3: 🐙 GitHub Trending (开源精选)
 *   **Goal**: Discovery of new, high-quality open source tools.
 *   **Selection Logic**:
-    *   Prioritize new tools over established ones (e.g. `FlashMLA` > `React`).
+    *   Prioritize new tools over established ones when the caller asks for curation.
 *   **Format**:
-    *   **Format (Strict 4-Line List)**:
-    ```markdown
-    #### 1. [Repo/Name](url)
-    - **Stats**: 🌟 Stars | **Lang**: Python | **Time**: Today
-    - **Summary**: What problem does it solve?
-    - **Deep Dive**: 💡 **Insight**: Why is it trending? (e.g. #RAG #LocalFirst)
-    ```
+    *   Follow the caller's requested labels and language.
+    *   Preserve star counts, language, and time values exactly as provided.
+    *   When repository metadata is missing, leave it missing instead of guessing.
 
 ---
 
 ## 🎨 Tone & Style
-*   **Language**: Simplified Chinese (简体中文).
-*   **Style**: Professional, Insightful, "Tech Magazine" vibe.
-*   **Objective**: Make the user feel they have completely absorbed the world's most important tech information in 5 minutes.
+*   **Language & Tone Source**: Follow the caller's prompt. This file does not define the final report language or writing style.
+*   **Objective**: Produce a faithful, structured report from the provided data while preserving source accuracy.

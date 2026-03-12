@@ -1,7 +1,9 @@
 # 💰 Daily Finance Briefing Instructions (今日财经早报)
 
 > **INPUT**: JSON object with `market_overview`, `china_finance`, `global_finance`, `crypto` sections.
-> **OUTPUT**: A professional financial analysis report.
+> **OUTPUT**: A structured report built from the provided JSON.
+>
+> **NOTE**: Final language, labels, and writing style come from the caller's prompt, not from this file.
 
 ---
 
@@ -26,13 +28,9 @@
 ### Part 1: 🌏 Macro & Market Overview (宏观与大盘)
 *   **Data Source**: WallstreetCN, Global Finance
 *   **Format**:
-*   **Format (Strict 4-Line Block)**:
-    ```markdown
-    #### 1. [Title (Translated)](original_url)
-    > **Time**: 09:48 | **Impact**: 🔴 Bearish / 🟢 Bullish | **Heat**: 🔥 999
-    > **Summary**: Concise summary in Chinese.
-    > **Deep Dive**: 💡 **Insight**: [Deep analysis of market implications, quantitative impact, or connecting dots].
-    ```
+    *   Follow the caller's requested labels and language.
+    *   Preserve original time, impact, heat, and source fields when available.
+    *   If impact or other metadata is missing from source data, do not invent it.
 
 ### Part 2: 🇨🇳 China Market Deep Dive (A股/港股/中概)
 *   **Data Source**: 36Kr Finance, Tencent Finance

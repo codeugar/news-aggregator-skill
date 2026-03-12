@@ -5,7 +5,7 @@ description: "Comprehensive news aggregator that fetches, filters, and deeply an
 
 # News Aggregator Skill
 
-Fetch real-time hot news from 28 sources, generate deep analysis reports in Chinese.
+Fetch real-time hot news from multiple sources, aggregate structured data, and generate briefing reports that follow the caller's prompt.
 
 ---
 
@@ -29,7 +29,7 @@ python3 scripts/fetch_news.py --source hackernews --keyword "AI,LLM,GPT" --deep 
 ```
 
 ### Step 2: Generate Report
-Read the output JSON and format **every** item using the **Unified Report Template** below. Translate all content to **Simplified Chinese**.
+Read the output JSON and format **every** item using the **Unified Report Template** below. Follow the caller's prompt for language, tone, and writing style.
 
 ### Step 3: Save & Present
 Save the report to `reports/YYYY-MM-DD/<source>_report.md`, then display the full content to the user.
@@ -41,11 +41,11 @@ Save the report to `reports/YYYY-MM-DD/<source>_report.md`, then display the ful
 **All sources use this single template.** Show/hide optional fields based on data availability.
 
 ```markdown
-#### N. [标题 (中文翻译)](https://original-url.com)
-- **Source**: 源名 | **Time**: 时间 | **Heat**: 🔥 热度值
-- **Links**: [Discussion](hn_url) | [GitHub](gh_url)     ← 仅在数据存在时显示
-- **Summary**: 一句话中文摘要。
-- **Deep Dive**: 💡 **Insight**: 深度分析（背景、影响、技术价值）。
+{item_heading}
+{source_time_heat_line}
+{optional_links_line}
+{summary_line}
+{analysis_line}
 ```
 
 ### Source-Specific Adaptations
@@ -55,9 +55,9 @@ Only the **differences** from the universal template:
 | Source | Adaptation |
 |---|---|
 | **Hacker News** | **MUST** include `[Discussion](hn_url)` link |
-| **GitHub** | Use `🌟 Stars` for Heat, add `Lang` field, add `#Tags` in Deep Dive |
-| **Hugging Face** | Use `🔥 +N` upvotes for Heat, include `[GitHub](url)` if present, write **深度解读** (not just translate abstract) |
-| **Weibo** | Preserve exact heat text (e.g. "108万") |
+| **GitHub** | Use `🌟 Stars` for Heat, add `Lang` field when available |
+| **Hugging Face** | Use `🔥 +N` or provided popularity markers for Heat, include `[GitHub](url)` if present |
+| **Weibo** | Preserve exact heat text as provided by the source |
 
 ---
 
@@ -117,7 +117,7 @@ python3 scripts/daily_briefing.py --profile <profile>
 
 | Profile | Sources | Instruction File |
 |---|---|---|
-| `general` | HN, 36Kr, GitHub, Weibo, PH, WallStreetCN | `instructions/briefing_general.md` |
+| `general` | Hacker News, GitHub Trending, Product Hunt, Hugging Face | `instructions/briefing_general.md` |
 | `finance` | WallStreetCN, 36Kr, Tencent | `instructions/briefing_finance.md` |
 | `tech` | GitHub, HN, Product Hunt | `instructions/briefing_tech.md` |
 | `social` | Weibo, V2EX, Tencent | `instructions/briefing_social.md` |
@@ -130,12 +130,12 @@ python3 scripts/daily_briefing.py --profile <profile>
 
 ## ⚠️ Rules (Strict)
 
-1. **Language**: ALL output in **Simplified Chinese (简体中文)**. Keep well-known English proper nouns (ChatGPT, Python, etc.).
-2. **Time**: **MANDATORY** field. Never skip. If missing in JSON, mark as "Unknown Time". Preserve "Real-time" / "Today" / "Hot" as-is.
-3. **Anti-Hallucination**: Only use data from the JSON. Never invent news items. Use simple SVO sentences. Do not fabricate causal relationships.
+1. **Language & Style**: Final report language, labels, tone, summary style, and analysis style are determined by the caller's prompt, not by this skill file.
+2. **Time**: **MANDATORY** field. Never skip. If missing in JSON, mark it explicitly as missing or unknown. Preserve source-provided values such as "Real-time" / "Today" / "Hot" as-is.
+3. **Anti-Hallucination**: Only use data from the JSON. Never invent news items, URLs, timestamps, or heat values. Do not fabricate causal relationships.
 4. **Smart Keyword Expansion**: When user says "AI" → auto-expand to `"AI,LLM,GPT,Claude,Agent,RAG,DeepSeek"`. Similar expansions for other domains.
-5. **Smart Fill**: If results < 5 items in a time window, supplement with high-value items from wider range. Mark supplementary items with ⚠️.
-6. **Save**: Always save report to `reports/YYYY-MM-DD/` before displaying.
+5. **Smart Fill**: If results are sparse, only supplement when the caller explicitly allows fallback or wider windows. Otherwise, show fewer items.
+6. **Save**: Always save report artifacts to `reports/YYYY-MM-DD/` before displaying.
 
 ---
 

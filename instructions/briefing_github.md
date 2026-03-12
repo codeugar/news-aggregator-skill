@@ -1,7 +1,9 @@
 # 👨‍💻 GitHub Trending Briefing Instructions
 
 > **INPUT**: JSON object with `github_trending` section.
-> **OUTPUT**: A detailed report on top GitHub projects.
+> **OUTPUT**: A structured report built from the provided JSON.
+>
+> **NOTE**: Final language, labels, and writing style come from the caller's prompt, not from this file.
 
 ---
 
@@ -18,12 +20,8 @@
 
 ### 🔝 Top Projects (热门项目)
 
-For each project, use the following format:
+For each project:
 
-#### N. [Title](url)
-- **Heat**: 🔥 {stars} | **Lang**: {language}
-- **Summary**: Concise description of the tool/library.
-- **Deep Dive**:
-    - **Core Value (核心价值)**: What makes this project unique or valuable? (e.g. Performance, DX, New Paradigm)
-    - **Inspiration (启发思考)**: What can we learn from this? (e.g. Rust rewrite, Agentic workflow, Local-first)
-    - **Scenarios (场景)**: `#{Keyword1}` `#{Keyword2}` `#{Keyword3}`
+- Preserve the original title, link, star count, language, and time fields from source data.
+- Follow the caller's requested labels, language, and output structure.
+- If metadata is missing, leave it missing instead of guessing.
