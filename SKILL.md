@@ -109,7 +109,7 @@ Only the **differences** from the universal template:
 
 ### daily_briefing.py (Morning Routines)
 
-Pre-configured multi-source profiles:
+Pre-configured multi-source profiles. This is the official aggregation entrypoint for daily briefing workflows.
 
 ```bash
 python3 scripts/daily_briefing.py --profile <profile>
@@ -124,7 +124,9 @@ python3 scripts/daily_briefing.py --profile <profile>
 | `ai_daily` | HF Papers, AI Newsletters | `instructions/briefing_ai_daily.md` |
 | `reading_list` | Essays, Podcasts | (Use universal template) |
 
-**Workflow**: Execute script → Read corresponding instruction file → Generate report following both the instruction file AND the universal template.
+**Workflow**: Execute `scripts/daily_briefing.py` → Read the corresponding instruction file → Generate the final report from the resulting JSON according to the caller's prompt and the structural constraints in this skill.
+
+**Debug scripts**: Any files under `scripts/debug/` are for manual investigation only and are not part of the official cron/report pipeline.
 
 ---
 

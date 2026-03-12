@@ -1,3 +1,6 @@
+# DEBUG ONLY: historical/manual helper script.
+# Not part of the official cron or skill generation pipeline.
+
 import json
 import sys
 
